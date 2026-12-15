@@ -70,6 +70,7 @@ import reqClan_pb2
 import infoClan_pb2
 from message_ids import MESSAGE_ID_TO_NAME
 from guest_generator import AccountGenerator, build_login_and_data_payloads
+import api_system
 
 # ==================== CONFIGURATION ====================
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -562,6 +563,10 @@ def _make_session_token() -> str:
 
 
 def _current_user(request):
+    # API v1 dispatcher attaches the key-owner session here (API-key auth).
+    api_session = request.get("api_session") if hasattr(request, "get") else None
+    if api_session:
+        return api_session
     token = request.cookies.get("session")
     if not token or token not in _sessions:
         return None
@@ -3924,8 +3929,121 @@ async def api_admin_history(request):
     return aiohttp.web.json_response({"ok": True, "history": rows[:500]})
 
 
+# ==================== API KEY MANAGEMENT (Admin Panel, cookie session) ====================
+_API_KEY_STORE = None  # set inside create_web_app()
+
+
+async def _adm_key_store():
+    global _API_KEY_STORE
+    if _API_KEY_STORE is None:
+        _API_KEY_STORE = api_system.ApiKeyStore(os.path.join(DATA_DIR, "api_keys.json"))
+    return _API_KEY_STORE
+
+
+async def api_admin_api_keys(request):
+    s = _current_user(request)
+    if not s or not s.get("is_admin"):
+        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
+    store = await _adm_key_store()
+    users = [{"username": k, "is_admin": bool(v.get("is_admin", False))}
+             for k, v in load_users().items() if not v.get("is_guest")]
+    return aiohttp.web.json_response({"ok": True, "keys": store.list_keys(), "users": users})
+
+
+async def api_admin_api_key_create(request):
+    s = _current_user(request)
+    if not s or not s.get("is_admin"):
+        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    owner = str(body.get("username") or body.get("owner") or "").strip().lower()
+    users = load_users()
+    if not owner or owner not in users:
+        return aiohttp.web.json_response({"ok": False, "error": "User not found. Create the user first."})
+    label = str(body.get("label") or "").strip()
+    exp = body.get("expires_days")
+    try:
+        exp = int(exp) if exp not in (None, "", 0, "0") else None
+    except Exception:
+        exp = None
+    origins = api_system.normalize_origins(body.get("allowed_origins"))
+    store = await _adm_key_store()
+    rec, plain = store.create(owner=owner, label=label, expires_days=exp,
+                              allowed_origins=origins, created_by=s.get("username", "admin"))
+    bot_state.log(f"[API] Key {rec['id']} created for @{owner} by @{s.get('username', 'admin')}", "info")
+    return aiohttp.web.json_response({
+        "ok": True, "api_key": plain, "key": rec,
+        "warning": "Save this key now — it is shown only once and cannot be recovered.",
+    })
+
+
+async def api_admin_api_key_revoke(request):
+    s = _current_user(request)
+    if not s or not s.get("is_admin"):
+        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    kid = str(body.get("id") or "").strip()
+    if not kid:
+        return aiohttp.web.json_response({"ok": False, "error": "Key id is required"})
+    if "revoked" in body:
+        want = bool(body.get("revoked"))
+    else:
+        want = not body.get("enable")
+    store = await _adm_key_store()
+    rec = store.set_revoked(kid, want)
+    if not rec:
+        return aiohttp.web.json_response({"ok": False, "error": "Key not found"})
+    return aiohttp.web.json_response({"ok": True, "key": rec})
+
+
+async def api_admin_api_key_regen(request):
+    s = _current_user(request)
+    if not s or not s.get("is_admin"):
+        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    kid = str(body.get("id") or "").strip()
+    if not kid:
+        return aiohttp.web.json_response({"ok": False, "error": "Key id is required"})
+    store = await _adm_key_store()
+    res = store.regenerate(kid)
+    if not res:
+        return aiohttp.web.json_response({"ok": False, "error": "Key not found"})
+    rec, plain = res
+    bot_state.log(f"[API] Key {kid} regenerated for @{rec['owner']} by @{s.get('username', 'admin')}", "info")
+    return aiohttp.web.json_response({
+        "ok": True, "api_key": plain, "key": rec,
+        "warning": "Old key is now invalid. Save the new key — it is shown only once.",
+    })
+
+
+async def api_admin_api_key_delete(request):
+    s = _current_user(request)
+    if not s or not s.get("is_admin"):
+        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    kid = str(body.get("id") or "").strip()
+    if not kid:
+        return aiohttp.web.json_response({"ok": False, "error": "Key id is required"})
+    store = await _adm_key_store()
+    if not store.delete(kid):
+        return aiohttp.web.json_response({"ok": False, "error": "Key not found"})
+    return aiohttp.web.json_response({"ok": True, "deleted": kid})
+
+
 # ==================== FIRST-VISIT TELEGRAM CHANNEL GATE ====================
 CDX_CHANNEL_URL = "https://t.me/CDXGamerCommunity"
+
 
 
 def _channel_gate_html():
@@ -3953,7 +4071,11 @@ async def channel_gate_middleware(request, handler):
     Login-free access: create a separate guest identity for each browser.
     Guest users receive 50 starter credits and use the existing user/credit
     accounting paths. Admin APIs still require an actual admin session.
+    API v1 requests authenticate with an API key instead of cookies, so they
+    are passed through untouched (no guest identity is created for them).
     """
+    if request.path == "/api/v1" or request.path.startswith("/api/v1/"):
+        return await handler(request)
     token = request.cookies.get("session")
     created_token = None
 
@@ -4060,6 +4182,18 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_post("/api/admin/settings", api_admin_settings)
     app.router.add_post("/api/admin/bulk", api_admin_bulk_action)
     app.router.add_get("/api/admin/logs", api_admin_logs)
+
+    # API Key management (Admin Panel, cookie session)
+    app.router.add_get("/api/admin/api_keys", api_admin_api_keys)
+    app.router.add_post("/api/admin/api_keys/create", api_admin_api_key_create)
+    app.router.add_post("/api/admin/api_keys/revoke", api_admin_api_key_revoke)
+    app.router.add_post("/api/admin/api_keys/regenerate", api_admin_api_key_regen)
+    app.router.add_post("/api/admin/api_keys/delete", api_admin_api_key_delete)
+
+    # ==================== API v1 (API-Key authenticated external access) ====================
+    # Everything under /api/v1/* uses  X-API-Key: <key>  (keys are created from the admin panel).
+    global _API_KEY_STORE
+    _API_KEY_STORE = api_system.setup(app, globals())
 
     return app
 
