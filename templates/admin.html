@@ -333,7 +333,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
 
     <div class="admin-intro"><div><div class="intro-kicker">CDX GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
 
-    <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
+    <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a><a href="#apikeys"><i class="fa-solid fa-key"></i>API Keys</a></nav>
 
     <!-- Master Quick Controls -->
     <div class="adm-bulk-bar">
@@ -464,6 +464,32 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
         <div class="card-head"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">Launch History (all users)</div></div>
         <div class="scroll" id="history-box"><div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>Loading...</div></div>
     </div>
+
+    <div class="card section-card" id="apikeys">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-key"></i></div><div class="card-title">API Keys (external access · /api/v1)</div></div>
+            <span id="ak-cnt" style="font:700 11px JetBrains Mono,monospace;color:#ecd084">0 keys</span>
+        </div>
+        <div class="card-body" style="border-bottom:1px solid rgba(255,255,255,.08)">
+            <div class="info"><i class="fa-solid fa-circle-info"></i><span>Create an API key for a user. Then the user can control their dashboard (or the whole system, if admin) with header <b>X-API-Key: &lt;key&gt;</b>. Full API documentation is in <b>API-DOCS.md</b>.</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="field" style="margin:0"><label>Username (key owner)</label><input id="ak-user" type="text" placeholder="username" list="ak-user-list" autocomplete="off"><datalist id="ak-user-list"></datalist></div>
+                <div class="field" style="margin:0"><label>Label (note)</label><input id="ak-label" type="text" placeholder="e.g. razib-site" maxlength="80"></div>
+                <div class="field" style="margin:0"><label>Allowed origins (optional · comma separated)</label><input id="ak-origins" type="text" placeholder="https://site1.com, https://site2.com"></div>
+                <div class="field" style="margin:0"><label>Expires in days (optional · 0 = never)</label><input id="ak-exp" type="number" min="0" max="3650" value="0"></div>
+            </div>
+            <button class="btn btn-gold" type="button" onclick="akCreate()" style="margin-top:12px"><i class="fa-solid fa-plus"></i> Create API Key</button>
+            <div id="ak-msg" class="msg"></div>
+            <div id="ak-newkey-box" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.3)">
+                <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#4ade80;margin-bottom:6px"><i class="fa-solid fa-triangle-exclamation"></i> Save this key now — shown only once</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <code id="ak-newkey" style="flex:1;min-width:200px;font:700 12px JetBrains Mono,monospace;color:#dce0c3;overflow-wrap:anywhere;user-select:all"></code>
+                    <button class="adm-sm gold" type="button" onclick="copyCode(document.getElementById('ak-newkey').innerText)"><i class="fa-solid fa-copy"></i>Copy</button>
+                </div>
+            </div>
+        </div>
+        <div class="scroll" id="apikeys-box"><div class="empty"><i class="fa-solid fa-key"></i>Loading API keys...</div></div>
+    </div>
 </div>
 </div>
 
@@ -529,7 +555,7 @@ function showAdminContent(){
 }
 
 async function refreshAll(){
-    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadNotices(); loadHistory();
+    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadNotices(); loadHistory(); loadApiKeys();
 }
 
 async function checkSession(){
@@ -919,6 +945,105 @@ async function loadHistory(){
 function copyCode(code){
     if(navigator.clipboard){ navigator.clipboard.writeText(code).then(()=>toast("Copied", "success")); }
     else { toast("Code: " + code, "info"); }
+}
+
+/* ==================== API KEYS ==================== */
+async function loadApiKeys(){
+    try{
+        const r = await fetch("/api/admin/api_keys");
+        const d = await r.json();
+        const box = document.getElementById("apikeys-box");
+        const cnt = document.getElementById("ak-cnt");
+        let keys = d.ok ? (d.keys || []) : [];
+        cnt.innerText = keys.length + " key" + (keys.length === 1 ? "" : "s");
+        // datalist for usernames
+        const dl = document.getElementById("ak-user-list");
+        if(dl && d.users){ dl.innerHTML = (d.users||[]).map(u=>`<option value="${esc(u.username)}">`).join(""); }
+        if(!keys.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-key"></i>No API keys yet — create one above</div>'; return; }
+        box.innerHTML = keys.map(k => {
+            const state = k.revoked ? '<span style="color:#fca5a5">Revoked</span>'
+                : (k.expires_at && k.expires_at * 1000 < Date.now() ? '<span style="color:#fca5a5">Expired</span>' : '<span style="color:#4ade80">Active</span>');
+            const lastUsed = k.last_used ? new Date(k.last_used * 1000).toLocaleString() : "Never";
+            const expires = k.expires_at ? new Date(k.expires_at * 1000).toLocaleDateString() : "Never";
+            const origins = (k.allowed_origins && k.allowed_origins.length) ? k.allowed_origins.join(", ") : "Any (public)";
+            return `
+            <div class="row" style="flex-wrap:wrap">
+                <div style="flex:1;min-width:190px">
+                    <div class="user-name">${esc(k.label || "(no label)")} <span style="color:#ecd084;font-family:JetBrains Mono,monospace;font-size:11px">@${esc(k.owner)}</span> ${state}</div>
+                    <div class="user-meta" style="font-family:JetBrains Mono,monospace">${esc(k.prefix)} <span style="color:#888">· id ${esc(k.id)}</span></div>
+                    <div class="user-meta">${k.requests || 0} requests · last used ${lastUsed} · expires ${expires}</div>
+                    <div class="user-meta">Origins: ${esc(origins)}</div>
+                </div>
+                <div class="adm-acts">
+                    <button class="adm-sm" type="button" onclick="akRevoke('${esc(k.id)}', ${k.revoked})"><i class="fa-solid fa-${k.revoked ? 'play' : 'ban'}"></i>${k.revoked ? "Enable" : "Revoke"}</button>
+                    <button class="adm-sm gold" type="button" onclick="akRegen('${esc(k.id)}')"><i class="fa-solid fa-rotate"></i>New key</button>
+                    <button class="adm-sm danger" type="button" onclick="akDelete('${esc(k.id)}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>`;
+        }).join("");
+    }catch(e){}
+}
+
+function _akShowNewKey(plain){
+    const box = document.getElementById("ak-newkey-box");
+    document.getElementById("ak-newkey").innerText = plain;
+    box.style.display = "block";
+    box.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+async function akCreate(){
+    const username = document.getElementById("ak-user").value.trim().toLowerCase();
+    const label = document.getElementById("ak-label").value.trim();
+    const origins = document.getElementById("ak-origins").value.trim();
+    const expires_days = parseInt(document.getElementById("ak-exp").value || "0", 10);
+    const msg = document.getElementById("ak-msg");
+    msg.className = "msg";
+    if(!username){ toast("Username required", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/api_keys/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, label, allowed_origins: origins, expires_days})});
+        const d = await r.json();
+        if(d.ok){
+            msg.className = "msg ok";
+            msg.innerText = "✅ API key created for @" + username;
+            _akShowNewKey(d.api_key);
+            toast("API key created", "success");
+            loadApiKeys();
+        } else { msg.className = "msg err"; msg.innerText = "❌ " + (d.error || "Failed"); }
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function akRevoke(id, isRevoked){
+    const verb = isRevoked ? "Enable" : "Revoke";
+    if(!(await adminConfirm(verb + " API Key", verb + " key " + id + "?"))) return;
+    try{
+        const r = await fetch("/api/admin/api_keys/revoke", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id, revoked: !isRevoked})});
+        const d = await r.json();
+        if(d.ok){ toast("Key " + verb.toLowerCase() + "d", "success"); loadApiKeys(); }
+        else toast(d.error || "Failed", "error");
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function akRegen(id){
+    if(!(await adminConfirm("Regenerate API Key", "Generate a new secret for key " + id + "? The old key stops working immediately."))) return;
+    try{
+        const r = await fetch("/api/admin/api_keys/regenerate", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id})});
+        const d = await r.json();
+        if(d.ok){
+            _akShowNewKey(d.api_key);
+            toast("New key generated", "success");
+            loadApiKeys();
+        } else toast(d.error || "Failed", "error");
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function akDelete(id){
+    if(!(await adminConfirm("Delete API Key", "Permanently delete key " + id + "?"))) return;
+    try{
+        const r = await fetch("/api/admin/api_keys/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id})});
+        const d = await r.json();
+        if(d.ok){ toast("Key deleted", "success"); loadApiKeys(); }
+        else toast(d.error || "Failed", "error");
+    }catch(e){ toast("Network error", "error"); }
 }
 
 document.getElementById("admin-search").addEventListener("input", e=>{
