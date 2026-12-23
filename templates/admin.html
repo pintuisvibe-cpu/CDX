@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JXE GLORY — Admin Panel</title>
+<title>CDX GLORY — Admin Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -309,12 +309,12 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
     <div class="topbar">
         <div class="tb-left">
             <div class="tb-ic"><img src="../assets/guild-emblem.png?v=2" alt=""></div>
-            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">JXE GLORY • Master Control</div></div>
+            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">CDX GLORY • Master Control</div></div>
         </div>
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
     </div>
 
-    <div class="admin-intro"><div><div class="intro-kicker">JXE GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
+    <div class="admin-intro"><div><div class="intro-kicker">CDX GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
 
     <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a><a href="#apikeys"><i class="fa-solid fa-key"></i>API Keys</a></nav>
 
@@ -516,7 +516,8 @@ function showAdminContent(){
 }
 
 
-async function loadApiKeys(){try{const d=await (await fetch('/api/admin/api_keys')).json();document.getElementById('ak-list').innerHTML=(d.keys||[]).map(k=>`<div class="row">${k.label||k.id} · ${k.owner} · ${k.revoked?'Revoked':'Active'} <button onclick="akRevoke('${k.id}')">Toggle</button> <button onclick="akRegen('${k.id}')">Regenerate</button> <button onclick="akDelete('${k.id}')">Delete</button></div>`).join('')||'No API keys';}catch(e){document.getElementById('ak-list').textContent='Unable to load API keys';}}
+function akEsc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+async function loadApiKeys(){const box=document.getElementById('ak-list');try{const r=await fetch('/api/admin/api_keys',{credentials:'same-origin'});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));box.innerHTML=(d.keys||[]).map(k=>`<div class="row">${akEsc(k.label||k.id)} · ${akEsc(k.owner)} · ${k.revoked?'Revoked':'Active'} <button onclick="akRevoke('${akEsc(k.id)}')">Toggle</button> <button onclick="akRegen('${akEsc(k.id)}')">Regenerate</button> <button onclick="akDelete('${akEsc(k.id)}')">Delete</button></div>`).join('')||'No API keys';}catch(e){box.textContent='Unable to load API keys: '+e.message;}}
 function _akShowNewKey(k){const e=document.getElementById('ak-new');e.style.display='block';e.textContent='Save this key now: '+k;}
 async function akCreate(){const username=prompt('Username to own the API key:');if(!username)return;const r=await fetch('/api/admin/api_keys/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,label:'Admin-created'})});const d=await r.json();if(d.api_key)_akShowNewKey(d.api_key);else alert(d.error||'Failed');loadApiKeys();}
 async function akRevoke(id){await fetch('/api/admin/api_keys/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});loadApiKeys();}

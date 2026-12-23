@@ -287,7 +287,7 @@ def _gen_veraddr():
     Ver = d['latest_release_version']
     LoginBp = d['server_url'].replace('https://', '').replace('http://', '').rstrip('/')
     return (Ver, Ob, LoginBp)
-GEN_NAME_PREFIX = 'JXE_'
+GEN_NAME_PREFIX = 'CDX'
 
 def _gen_name():
     chars = string.ascii_lowercase + string.digits
@@ -626,7 +626,7 @@ def _pb(tag, t, color=Colors.WHITE):
         if not isinstance(bot_state, _StubState) or getattr(bot_state, '_is_shard_state', False):
             return
         t_str = datetime.now().strftime('%H:%M:%S')
-        print(f'{color}[{t_str}] [JXE{tag}] {t}{Colors.RESET}', flush=True)
+        print(f'{color}[{t_str}] [CDX{tag}] {t}{Colors.RESET}', flush=True)
     except Exception:
         pass
 
@@ -975,7 +975,7 @@ def cache_get(uid):
                                 _acv = str(a.get('client_version') or '1.135.4')
                                 _acvc = str(a.get('client_version_code') or '2019121489')
                                 _arv = 'OB56'
-                                e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'JXE_{str(uid)[-4:]}', 'region': a.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
+                                e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'CDX{str(uid)[-7:].translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))}', 'region': a.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
                                 cache[str(uid)] = e
                                 break
             except Exception:
@@ -996,7 +996,7 @@ def cache_get(uid):
                                             _acv = str(a.get('client_version') or '1.135.4')
                                             _acvc = str(a.get('client_version_code') or '2019121489')
                                             _arv = 'OB56'
-                                            e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'JXE_{str(uid)[-4:]}', 'region': tdata.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
+                                            e = {'account_id': int(a.get('account_id') or uid), 'nickname': a.get('nickname') or a.get('name') or f'CDX{str(uid)[-7:].translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))}', 'region': tdata.get('region', 'BD'), 'level': int(a.get('level', 2) or 2), 'exp': int(a.get('exp', 48) or 48), 'likes': 0, 'token': jwt, 'server_time': int(a.get('server_time') or time.time()), 'aes_ak': bytes.fromhex(a['aes_ak']) if a.get('aes_ak') and isinstance(a['aes_ak'], str) else a.get('aes_ak') or AES_KEY, 'iv_i': bytes.fromhex(a['iv_i']) if a.get('iv_i') and isinstance(a['iv_i'], str) else a.get('iv_i') or AES_IV, 'functional_addrs': a.get('functional_addrs') or '202.81.106.94:39699', 'informational_addrs': a.get('informational_addrs') or '202.81.106.13:39801', 'release_version': _arv, 'client_version': _acv, 'client_version_code': _acvc, 'server_url': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_host': a.get('server_url') or 'https://clientbp.ppmainecoonghj.com', 'login_payload_data': b'', 'auth_type': 'guest', 'auth_uid': str(uid), 'auth_password': a.get('password', ''), 'access_token': a.get('access_token', ''), 'cached_at': time.time()}
                                             cache[str(uid)] = e
                                             break
                                 if e:
@@ -3499,7 +3499,7 @@ class _UDPShardCoordinator:
                     p = self._ctx.Process(
                         target=_udp_shard_process_main,
                         args=(sid, cq, self._evt_q),
-                        name=f'JXE-UDP-Shard-{sid}',
+                        name=f'CDX-UDP-Shard-{sid}',
                         daemon=True,
                     )
                     p.start()
@@ -3518,7 +3518,7 @@ class _UDPShardCoordinator:
                         p = self._ctx.Process(
                             target=_udp_shard_process_main,
                             args=(idx, cq, self._evt_q),
-                            name=f'JXE-UDP-Shard-{idx}',
+                            name=f'CDX-UDP-Shard-{idx}',
                             daemon=True,
                         )
                         p.start()
@@ -6078,7 +6078,7 @@ def load_accounts():
 
 async def main():
     global TEAM_BOTS, USER_GAME_UID, CLAN_ID, AUTO_JOIN_CLAN, GEN_NAME_PREFIX
-    print_colored('JXE BR RANK GLORY BOT')
+    print_colored('CDX BR RANK GLORY BOT')
     loop = asyncio.get_running_loop()
 
     async def _ask(prompt: str) -> str:
@@ -6108,7 +6108,7 @@ async def main():
     _accs = load_accounts()
     if len(_accs) < TEAM_BOTS:
         _need = TEAM_BOTS - len(_accs)
-        _pfx = await _ask('Bot naam prefix (khali = JXE_): ')
+        _pfx = await _ask('Bot naam prefix (khali = CDX): ')
         if _pfx:
             GEN_NAME_PREFIX = _pfx if _pfx.endswith('_') else _pfx + '_'
         print_info(f'[GEN] accounts {len(_accs)}/{TEAM_BOTS} - {_need} naye {GEN_NAME_PREFIX}xxxx accounts ban rahe...')

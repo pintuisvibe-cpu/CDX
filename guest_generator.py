@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-JXE BR RANK GLORY — Non-Active & Fast Guest Account Generator
-Integrated from Guest Generator reference for JXE Web System.
-Default: 4 accounts, JXE prefix, Non-Active mode.
+CDX BR RANK GLORY — Non-Active & Fast Guest Account Generator
+Integrated from Guest Generator reference for CDX Web System.
+Default: 4 accounts, CDX prefix, Non-Active mode.
 """
 
 import hmac
@@ -613,8 +613,8 @@ class GarenaClient:
         url = f"{base}/MajorRegister"
         host_hdr = base.replace("https://", "").replace("http://", "").split("/")[0] or "loginbp.ppmainecoonghj.com"
         field14 = bytes(ord(c) ^ KEYSTREAM[i % 32] for i, c in enumerate(open_id))
-        tag = (prefix or "JXE").strip().rstrip("_")
-        candidates = [name, f"{tag}{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}", f"FF_{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}"]
+        tag = (prefix or "CDX").strip().rstrip("_")
+        candidates = [name, generate_random_name(tag), f"FF_{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}"]
         for cand in candidates:
             fields = {
                 1: cand,
@@ -1088,7 +1088,7 @@ class AccountGenerator:
         callback=None,
     ) -> List[Dict[str, Any]]:
         """
-        Generate multiple accounts concurrently (Default: 4 accounts, JXE prefix, Active mode).
+        Generate multiple accounts concurrently (Default: 4 accounts, CDX prefix, Active mode).
         """
         results: List[Dict[str, Any]] = []
         cb_lock = threading.Lock()
@@ -1099,7 +1099,7 @@ class AccountGenerator:
                     callback(msg)
 
         mode_label = "Active" if active_mode else "Non-Active"
-        _emit(f"Initializing JXE {mode_label} Guest Generation ({count} accounts, Region: {region})...")
+        _emit(f"Initializing CDX {mode_label} Guest Generation ({count} accounts, Region: {region})...")
 
         def _worker(idx: int) -> Optional[Dict[str, Any]]:
             _emit(f"[Account {idx}/{count}] Generating guest credentials ({prefix}_)...")
@@ -1125,17 +1125,17 @@ class AccountGenerator:
                 except Exception:
                     pass
 
-        _emit(f"Generated {len(results)}/{count} JXE accounts successfully.")
+        _emit(f"Generated {len(results)}/{count} CDX accounts successfully.")
         return results
 
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("  JXE BR RANK GLORY — GUEST ACCOUNT GENERATOR")
+    print("  CDX BR RANK GLORY — GUEST ACCOUNT GENERATOR")
     print("=" * 60)
     def _print_cb(msg):
         print(f"[*] {msg}")
-    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="JXE", callback=_print_cb)
+    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="CDX", callback=_print_cb)
     print(f"\nCompleted! Generated {len(res)} accounts.")
     for r in res:
         print(f"UID: {r['uid']} | Password: {r['password']} | Name: {r['name']}")

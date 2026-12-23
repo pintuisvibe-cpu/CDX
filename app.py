@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
-#  JXE BR RANK GLORY — Master Web System & Core Automation
-#  Brand: JXE | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
+#  CDX BR RANK GLORY — Master Web System & Core Automation
+#  Brand: CDX | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
 # ==============================================================================
 
 import asyncio
@@ -87,15 +87,15 @@ os.makedirs(DATA_DIR, exist_ok=True)
 WEB_HOST = "0.0.0.0"
 WEB_PORT = int(os.environ.get("PORT", 20000))
 
-ACCOUNTS_FILE = os.path.join(CURRENT_DIR, "accounts.json")
-TOKEN_CACHE_FILE = os.path.join(CURRENT_DIR, "token_cache.json")
-DEVICES_FILE = os.path.join(CURRENT_DIR, "devices.json")
-GLORY_FILE = os.path.join(CURRENT_DIR, "glory.json")
-CLAN_HISTORY_FILE = os.path.join(CURRENT_DIR, "clan_history.json")
-USERS_FILE = os.path.join(CURRENT_DIR, "users.json")
-COUPONS_FILE = os.path.join(CURRENT_DIR, "coupons.json")
-NOTICES_FILE = os.path.join(CURRENT_DIR, "notices.json")
-TEAMS_DIR = os.path.join(CURRENT_DIR, "teams")
+ACCOUNTS_FILE = os.path.join(DATA_DIR, "accounts.json")
+TOKEN_CACHE_FILE = os.path.join(DATA_DIR, "token_cache.json")
+DEVICES_FILE = os.path.join(DATA_DIR, "devices.json")
+GLORY_FILE = os.path.join(DATA_DIR, "glory.json")
+CLAN_HISTORY_FILE = os.path.join(DATA_DIR, "clan_history.json")
+USERS_FILE = os.path.join(DATA_DIR, "users.json")
+COUPONS_FILE = os.path.join(DATA_DIR, "coupons.json")
+NOTICES_FILE = os.path.join(DATA_DIR, "notices.json")
+TEAMS_DIR = os.path.join(DATA_DIR, "teams")
 TEMPLATES_DIR = os.path.join(CURRENT_DIR, "templates")
 ASSETS_DIR = os.path.join(CURRENT_DIR, "assets")
 
@@ -193,19 +193,19 @@ def print_colored(text: str, color: str = Colors.WHITE):
 
 
 def print_success(text: str):
-    print_colored(f"[JXE OK] {text}", Colors.GREEN)
+    print_colored(f"[CDX OK] {text}", Colors.GREEN)
 
 
 def print_error(text: str):
-    print_colored(f"[JXE ERR] {text}", Colors.RED)
+    print_colored(f"[CDX ERR] {text}", Colors.RED)
 
 
 def print_warning(text: str):
-    print_colored(f"[JXE WARN] {text}", Colors.YELLOW)
+    print_colored(f"[CDX WARN] {text}", Colors.YELLOW)
 
 
 def print_info(text: str):
-    print_colored(f"[JXE INFO] {text}", Colors.CYAN)
+    print_colored(f"[CDX INFO] {text}", Colors.CYAN)
 
 
 # ==================== BOT STATE ====================
@@ -245,7 +245,7 @@ class BotState:
                 self.logs = self.logs[-600:]
             lvl = (level or "info").lower()
             color = Colors.CYAN if lvl == "info" else (Colors.GREEN if lvl in ("success", "ok") else (Colors.RED if lvl == "error" else Colors.YELLOW))
-            print_colored(f"[{t}] [JXE-{lvl.upper()}] {msg}", color)
+            print_colored(f"[{t}] [CDX-{lvl.upper()}] {msg}", color)
         except Exception:
             pass
 
@@ -495,8 +495,8 @@ def save_users(users: dict):
 def load_coupons() -> dict:
     if not os.path.exists(COUPONS_FILE):
         default_coupons = {
-            "JXE-PRO-GLORY": {"credits": 500, "created": time.time(), "used_by": None},
-            "JXE-WELCOME": {"credits": 50, "created": time.time(), "used_by": None},
+            "CDX-PRO-GLORY": {"credits": 500, "created": time.time(), "used_by": None},
+            "CDX-WELCOME": {"credits": 50, "created": time.time(), "used_by": None},
         }
         save_coupons(default_coupons)
         return default_coupons
@@ -1090,7 +1090,7 @@ async def send_keep_alive(region="BD") -> bytes:
         return bytes.fromhex("0219")
 
 
-# ==================== JXE BR RANK SQUAD PACKETS ====================
+# ==================== CDX BR RANK SQUAD PACKETS ====================
 _BRR_14_1 = "08FBA33B0522052002041B0222220007000C00010004000547E265AE1080779546762514110104076fa2e8770e748c3f6a68ed75000000ff08080500cacfa16d"
 _BRR_14_3 = "0107090a0b120f19202729"
 _BRR_14_7 = "1002"
@@ -1877,7 +1877,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
 
     bot_state.register_account(
         uid=uid_str,
-        nickname=account_data.get("nickname", _cdx_fallback_nick(uid_str[-4:])),
+        nickname=account_data.get("nickname", _cdx_fallback_nick(uid_str)),
         region=region,
         level=account_data.get("level", 1),
         exp=account_data.get("exp", 0),
@@ -1931,7 +1931,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
             bot_state.log(f"[TEAM {group_id}] {uid_str} is Squad Leader! Creating BR squad...", "success")
             await asyncio.sleep(TEAM_READY_DELAY)
 
-            # Send JXE BR Ranked Create Team Packet
+            # Send CDX BR Ranked Create Team Packet
             pkt = JXE_create_team(key, iv, region=region)
             if not writer.is_closing():
                 writer.write(pkt)
@@ -2231,7 +2231,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
         bot_state.log(s, "info")
 
     try:
-        _prog(f"[JXE GENERATOR] Initializing Active Guest Generation ({count} bots, Region: {region})...")
+        _prog(f"[CDX GENERATOR] Initializing Active Guest Generation ({count} bots, Region: {region})...")
         bot_state.create_meta["step"] = 2
         bot_state.create_meta["stage_text"] = f"Generating accounts · 0 of {count}"
         loop = asyncio.get_running_loop()
@@ -2304,7 +2304,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
                 "uid": uid_s,
                 "password": str(a["password"]),
                 "account_id": str(a.get("account_id") or uid_s),
-                "nickname": str(a.get("name") or a.get("nickname") or _cdx_fallback_nick(uid_s[-4:])),
+                "nickname": str(a.get("name") or a.get("nickname") or _cdx_fallback_nick(uid_s)),
                 "region": region,
                 "level": int(a.get("level", 2) or 2),
                 "exp": int(a.get("exp", 48) or 48),
@@ -2337,7 +2337,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             acc_id_s = str(a.get("account_id") or uid_s)
             bot_state.register_account(
                 uid=acc_id_s,
-                nickname=str(a.get("name") or a.get("nickname") or _cdx_fallback_nick(uid_s[-4:])),
+                nickname=str(a.get("name") or a.get("nickname") or _cdx_fallback_nick(uid_s)),
                 region=region,
                 level=int(a.get("level", 2) or 2),
                 exp=int(a.get("exp", 48) or 48),
@@ -2357,7 +2357,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             _prog(f"   [OK] Bot worker {i+1}/{len(accounts)} active (UID: {a['uid']})")
 
         bot_state.create_meta["stage_text"] = f"Group ready · {len(accounts)}/{count} bots live!"
-        _prog(f"[READY] All {len(accounts)} JXE BR Rank Glory bots active & matchmaking!")
+        _prog(f"[READY] All {len(accounts)} CDX BR Rank Glory bots active & matchmaking!")
         return accounts
 
     except Exception as e:
@@ -2374,7 +2374,7 @@ async def serve_index(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE CONTROL CENTER</h1><p>index.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>CDX CONTROL CENTER</h1><p>index.html not found</p>", content_type="text/html")
 
 
 async def serve_dashboard(request):
@@ -2382,7 +2382,7 @@ async def serve_dashboard(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>CDX GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
 
 
 async def serve_login(request):
@@ -2390,7 +2390,7 @@ async def serve_login(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE GLORY LOGIN</h1><p>login.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>CDX GLORY LOGIN</h1><p>login.html not found</p>", content_type="text/html")
 
 
 async def serve_admin(request):
@@ -2398,11 +2398,11 @@ async def serve_admin(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>CDX GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
 
 
 async def api_ping(request):
-    return aiohttp.web.json_response({"pong": True, "app": "JXE BR RANK GLORY", "version": "OB56"})
+    return aiohttp.web.json_response({"pong": True, "app": "CDX BR RANK GLORY", "version": "OB56"})
 
 
 def _resolve_weekly_baseline(ch: dict, cur_t: int, cur_w: int) -> int:
@@ -2570,7 +2570,7 @@ async def api_create_team(request):
         if bot_state.creating:
             return aiohttp.web.json_response({"ok": False, "error": "Creation already in progress"})
         asyncio.create_task(create_four_accounts(region, clan_id, count, "CDX"))
-        return aiohttp.web.json_response({"ok": True, "msg": f"Creating {count} JXE bots for {region}..."})
+        return aiohttp.web.json_response({"ok": True, "msg": f"Creating {count} CDX bots for {region}..."})
     except Exception as e:
         return aiohttp.web.json_response({"ok": False, "error": str(e)})
 
@@ -2778,33 +2778,65 @@ async def api_redeem(request):
     return aiohttp.web.json_response({"ok": True, "credits_added": credits, "new_balance": users[s["username"]]["credits"]})
 
 
+async def _run_user_guild_generation(username: str, region: str, guild_id: str, count: int):
+    """Charge only for accounts that were successfully generated."""
+    try:
+        generated = await create_four_accounts(region, guild_id, count, "CDX", owner_username=username)
+        # Keep the global launch lock until the final balance is saved, so the
+        # dashboard cannot report completion before the credit transaction.
+        bot_state.creating = True
+        successful = len(generated or [])
+        users = load_users()
+        user_rec = users.get(username)
+        if not user_rec:
+            return
+        if successful:
+            charge = min(successful, int(user_rec.get("credits", 0) or 0))
+            user_rec["credits"] = max(0, int(user_rec.get("credits", 0) or 0) - charge)
+            user_rec.setdefault("guilds", []).append({
+                "guild_id": guild_id,
+                "clan_id": guild_id,
+                "count": successful,
+                "region": region,
+                "at": time.time(),
+                "credits_charged": charge,
+            })
+            save_users(users)
+            bot_state.log(f"[CREDITS] @{username}: charged {charge} for {successful} generated guest account(s).", "info")
+        else:
+            bot_state.log(f"[CREDITS] @{username}: generation failed; no credits charged.", "warning")
+    except Exception as exc:
+        bot_state.log(f"[CREDITS] Generation task failed for @{username}; no credits charged: {exc}", "error")
+    finally:
+        bot_state.creating = False
+
+
 async def api_start_guild(request):
     s = _current_user(request)
     if not s:
         return aiohttp.web.json_response({"ok": False, "error": "Not logged in"})
-    body = await request.json()
-    guild_id = str(body.get("clan_id") or body.get("guild_id", "")).strip()
-    count = max(1, min(4, int(body.get("count", 4))))
+    try:
+        body = await request.json()
+        guild_id = str(body.get("clan_id") or body.get("guild_id", "")).strip()
+        count = int(body.get("count", 4))
+    except (TypeError, ValueError):
+        return aiohttp.web.json_response({"ok": False, "error": "Invalid launch settings"})
     region = str(body.get("region", "BD")).upper()
     if not guild_id:
         return aiohttp.web.json_response({"ok": False, "error": "Guild / Clan ID is required"})
+    if count < 1 or count > 4:
+        return aiohttp.web.json_response({"ok": False, "error": "Account count must be between 1 and 4"})
     if bot_state.creating:
         return aiohttp.web.json_response({"ok": False, "error": "Another squad launch is already in progress. Wait a moment and retry."})
     users = load_users()
     u = users.get(s["username"])
-    if not u or u.get("credits", 0) < count:
-        return aiohttp.web.json_response({"ok": False, "error": f"Insufficient credits (Need {count}, Have {u.get('credits', 0)})"})
-    u["credits"] -= count
-    u.setdefault("guilds", []).append({
-        "guild_id": guild_id,
-        "clan_id": guild_id,
-        "count": count,
-        "region": region,
-        "at": time.time()
-    })
-    save_users(users)
-    asyncio.create_task(create_four_accounts(region, guild_id, count, "CDX", owner_username=s["username"]))
-    return aiohttp.web.json_response({"ok": True, "credits_left": u["credits"]})
+    balance = int((u or {}).get("credits", 0) or 0)
+    if not u or balance < count:
+        return aiohttp.web.json_response({"ok": False, "error": f"Insufficient credits (Need {count}, Have {balance})"})
+    # Do not deduct or add history here. The background task charges only after
+    # AccountGenerator returns successfully; failed generation costs zero credits.
+    asyncio.create_task(_run_user_guild_generation(s["username"], region, guild_id, count))
+    return aiohttp.web.json_response({"ok": True, "pending": True, "credits_left": balance, "message": "Generation started. Credits are charged only for successfully generated accounts."})
 
 
 async def api_teams(request):
@@ -2877,7 +2909,7 @@ async def api_teams(request):
             bots_live.append({
                 "uid": str(live.get("uid") or gid),
                 "auth_uid": auid,
-                "nickname": live.get("nickname") or a.get("nickname") or _cdx_fallback_nick(auid[-4:]),
+                "nickname": live.get("nickname") or a.get("nickname") or _cdx_fallback_nick(auid),
                 "status": st,
                 "is_paused": paused,
                 "active_matches": am,
@@ -3138,7 +3170,7 @@ async def api_squad_info(request):
             account_id = str(a.get("account_id", "")).strip()
             acc_info = bot_state.get_account(auth_uid) or bot_state.get_account(account_id)
             token = acc_info.get("token") or (token_cache.get(auth_uid) or {}).get("token") or a.get("jwt_token") or a.get("token") or ""
-            nickname = acc_info.get("nickname") or a.get("nickname") or _cdx_fallback_nick(auth_uid[-4:])
+            nickname = acc_info.get("nickname") or a.get("nickname") or _cdx_fallback_nick(auth_uid)
             bots.append({
                 "nickname": nickname,
                 "account_id": account_id or auth_uid,
@@ -3610,7 +3642,15 @@ async def api_admin_users(request):
     if not s or not s.get("is_admin"):
         return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
     out = [
-        {"username": k, "credits": v.get("credits", 0), "guilds": v.get("guilds", []), "created": v.get("created", 0)}
+        {
+            "username": k,
+            "credits": v.get("credits", 0),
+            "guilds": v.get("guilds", []),
+            "created": v.get("created", 0),
+            "launch_count": len(v.get("guilds", [])),
+            "last_active": max((float(g.get("at", 0) or 0) for g in v.get("guilds", [])), default=0),
+            "is_admin": bool(v.get("is_admin", False)),
+        }
         for k, v in load_users().items()
     ]
     out.sort(key=lambda x: x.get("created", 0), reverse=True)
@@ -4018,6 +4058,11 @@ def create_web_app() -> aiohttp.web.Application:
 
     # Admin APIs
     app.router.add_post("/api/admin/login", api_admin_login)
+    app.router.add_get("/api/admin/api_keys", api_admin_api_keys)
+    app.router.add_post("/api/admin/api_keys/create", api_admin_api_key_create)
+    app.router.add_post("/api/admin/api_keys/revoke", api_admin_api_key_revoke)
+    app.router.add_post("/api/admin/api_keys/regenerate", api_admin_api_key_regen)
+    app.router.add_post("/api/admin/api_keys/delete", api_admin_api_key_delete)
     app.router.add_post("/api/admin/coupon/create", api_admin_create_coupon)
     app.router.add_post("/api/admin/coupon/delete", api_admin_coupon_delete)
     app.router.add_get("/api/admin/coupons", api_admin_coupons)
@@ -4053,7 +4098,7 @@ async def main():
     site = aiohttp.web.TCPSite(runner, WEB_HOST, WEB_PORT)
     await site.start()
 
-    print_success(f"JXE BR Rank Glory Web Server Online -> http://localhost:{WEB_PORT}")
+    print_success(f"CDX BR Rank Glory Web Server Online -> http://localhost:{WEB_PORT}")
     print_info(f"User Portal      : http://localhost:{WEB_PORT}/")
     print_info(f"Guild Dashboard  : http://localhost:{WEB_PORT}/dashboard")
     print_info(f"Live Console     : http://localhost:{WEB_PORT}/index")
@@ -4093,7 +4138,7 @@ async def main():
                         "uid": uid,
                         "password": pwd,
                         "account_id": str(a.get("account_id") or uid),
-                        "nickname": str(a.get("nickname") or _cdx_fallback_nick(uid[-4:])),
+                        "nickname": str(a.get("nickname") or _cdx_fallback_nick(uid)),
                         "region": reg,
                         "level": int(a.get("level", 2) or 2),
                         "exp": int(a.get("exp", 48) or 48),
@@ -4146,7 +4191,7 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print_warning("JXE Web System stopped.")
+        print_warning("CDX Web System stopped.")
     finally:
         try:
             br_engine.shutdown_udp_shards()
