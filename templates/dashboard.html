@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CDX GLORY — Panel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JXE GLORY — Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -190,7 +190,7 @@ body{padding-bottom:90px}
 .copy-small{width:24px;height:24px;border-radius:6px;background:#111;border:1px solid var(--line2);color:#888;font-size:10px;cursor:pointer;margin-left:auto}
 .copy-small:hover{color:var(--gold)}
 
-/* Refined CDX palette */
+/* Refined JXE palette */
 .buy-banner,.notice{background:linear-gradient(135deg,rgba(24,57,73,.88),rgba(14,35,52,.9));border-color:rgba(56,217,197,.22);color:#c5d8e9}
 .bb-ic,.card-ic{background:rgba(56,217,197,.12)}
 .field input,.field select,.cost-line,.nav,.modal,.tx-row,.squad-bot,.avatar-menu{background-color:#0b1928;border-color:var(--line2);color:var(--text)}
@@ -687,54 +687,6 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
   .guild-card,.card,.clan-hero,.clan-map-wrap,.glory-chart-card{contain:layout style}
   *{transition-duration:.1s!important}
 }
-
-/* Reference-style compact bot identity strip: square avatar attached to banner */
-.gc-cosmetic-preview{position:relative;display:flex;align-items:stretch;margin-top:7px;height:54px;min-width:0;width:100%;overflow:hidden;border-radius:3px;background:#182027}
-.gc-cosmetic-banner-wrap{position:relative;display:block;flex:1;min-width:0;height:54px;margin:0;border:1px solid rgba(230,235,240,.48);border-left:0;border-radius:0 3px 3px 0;overflow:hidden;background:linear-gradient(110deg,#26323b,#43515b 58%,#202c35)}
-.gc-cosmetic-banner-img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;opacity:.88}
-.gc-cosmetic-banner-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.08) 78%);pointer-events:none}
-.gc-cosmetic-avatar-wrap{position:relative;z-index:3;flex:0 0 54px;width:54px;height:54px;padding:2px;border:2px solid #f0f1f2;border-radius:0;background:#111;box-shadow:0 1px 5px rgba(0,0,0,.55)}
-.gc-cosmetic-avatar-img,.gc-cosmetic-avatar-fallback{display:block;width:100%;height:100%;border-radius:0;object-fit:cover;background:#242a30}
-.gc-cosmetic-avatar-fallback{display:none;place-items:center;color:#fff;font-weight:900;font-size:12px;background:linear-gradient(135deg,#596875,#202a32)}
-.gc-cosmetic-banner-fallback{display:none;position:absolute;inset:0;place-items:center;color:#fff;font:700 10px/1.2 system-ui,sans-serif}
-.gc-cosmetic-bot-name{position:absolute;z-index:2;left:13px;right:54px;top:7px;color:#fff;font:800 13px/1.2 system-ui,sans-serif;text-shadow:0 1px 4px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
-.gc-cosmetic-level{position:absolute;z-index:2;right:8px;bottom:5px;color:#e5e9ed;font:700 12px/1 system-ui,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
-@media(max-width:420px){.gc-cosmetic-preview,.gc-cosmetic-banner-wrap{height:50px}.gc-cosmetic-avatar-wrap{flex-basis:50px;width:50px;height:50px}.gc-cosmetic-bot-name{font-size:12px}}
-
-/* Final compact reference layout: avatar fixed on the LEFT, touching the banner. */
-.gc-bot-tile{padding:11px 12px!important;gap:7px!important;min-height:0!important}
-.gc-cosmetic-preview{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:0!important;width:100%!important;height:78px!important;min-height:78px!important;margin-top:8px!important;overflow:hidden!important;border-radius:5px!important;background:#111820!important}
-.gc-cosmetic-avatar-wrap{order:0!important;position:relative!important;z-index:2!important;display:block!important;flex:0 0 78px!important;width:78px!important;height:78px!important;box-sizing:border-box!important;padding:2px!important;margin:0!important;border:2px solid #eef1f4!important;border-right:0!important;border-radius:5px 0 0 5px!important;box-shadow:none!important;background:#111!important}
-.gc-cosmetic-avatar-img,.gc-cosmetic-avatar-fallback{width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;border-radius:0!important}
-.gc-cosmetic-banner-wrap{order:1!important;position:relative!important;display:block!important;flex:1 1 auto!important;min-width:0!important;width:calc(100% - 78px)!important;height:78px!important;margin:0!important;border:1px solid rgba(230,235,240,.42)!important;border-left:0!important;border-radius:0 5px 5px 0!important;overflow:hidden!important;box-shadow:none!important}
-.gc-cosmetic-banner-img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;opacity:1!important}
-.gc-cosmetic-banner-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.43),rgba(0,0,0,.04) 85%)!important;pointer-events:none}
-.gc-cosmetic-bot-name{left:12px!important;right:52px!important;top:9px!important;font-size:14px!important}
-.gc-cosmetic-level{right:9px!important;bottom:8px!important;font-size:13px!important}
-@media(max-width:420px){.gc-cosmetic-preview,.gc-cosmetic-banner-wrap{height:72px!important;min-height:72px!important}.gc-cosmetic-avatar-wrap{flex-basis:72px!important;width:72px!important;height:72px!important}.gc-cosmetic-banner-wrap{height:72px!important;width:calc(100% - 72px)!important}.gc-cosmetic-bot-name{font-size:13px!important}}
-
-/* Admin tools embedded directly in dashboard */
-.admin-embed-wrap{display:none;position:relative;width:100%;min-height:calc(100vh - 150px);padding:0 0 78px}
-.admin-embed-wrap.active{display:block}
-.admin-embed-frame{display:block;width:100%;height:calc(100vh - 155px);min-height:680px;border:0;border-radius:16px;background:#0a0a0a}
-@media(max-width:600px){.admin-embed-wrap{min-height:calc(100vh - 130px)}.admin-embed-frame{height:calc(100vh - 135px);min-height:650px;border-radius:12px}}
-
-/* Mobile scrolling and rendering */
-@media (max-width:768px){
- html,body{min-width:0;overscroll-behavior-y:auto;scroll-behavior:auto}
- body{touch-action:auto;-webkit-overflow-scrolling:touch}
- .shell,.tab-page,.card,.guild-card{min-width:0;max-width:100%}
- .shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
- .topbar,.nav,.card,.guild-card,.modal,.notice-modal,.premium-load,.toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- .topbar,.nav{background:#171811!important}
- .card,.guild-card,.modal,.notice-modal{background:#1b1c16!important}
- .modal-bg,.notice-modal-bg{align-items:safe center;overflow-y:auto;-webkit-overflow-scrolling:touch}
- .modal,.notice-modal{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
- input,select,textarea{font-size:16px!important;max-width:100%}
- button,a{touch-action:manipulation}
- .admin-embed-wrap{min-height:0;padding:0 0 calc(12px + env(safe-area-inset-bottom))}
- .admin-embed-frame{height:calc(100dvh - 160px);min-height:300px;border-radius:12px}
-}
 </style>
 </head>
 <body>
@@ -742,8 +694,8 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
 <!-- Topbar -->
 <div class="topbar">
     <div class="tb-left">
-        <div class="tb-logo"><img src="https://codexanta.cyou/bg.png" alt="CDX logo"></div>
-        <div class="tb-brand">CDX<span> GLORY</span></div>
+        <div class="tb-logo"><img src="../assets/guild-emblem.png?v=3" alt=""></div>
+        <div class="tb-brand">JXE<span> GLORY</span></div>
         <div class="tb-pill pro-badge" aria-label="PRO badge"><i class="fa-solid fa-crown pro-mark" aria-hidden="true"></i><span>PRO</span></div>
     </div>
     <div class="tb-right">
@@ -753,9 +705,9 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
 </div>
 
 <div class="avatar-menu" id="avatar-menu">
-    <div style="padding:8px 14px;font-size:10px;color:#8fa8b8;text-transform:uppercase;letter-spacing:1px;font-weight:800" id="avatar-uname">@user</div>
-    <div style="padding:2px 14px 8px;font-size:10px;color:#44e0a0">● Signed in · Account session active</div>
+    <div style="padding:8px 14px;font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;font-weight:800" id="avatar-uname">@user</div>
     <button onclick="switchTab('account', document.querySelector('[data-tab=&quot;account&quot;]')); closeAvatarMenu();"><i class="fa-solid fa-gear"></i>Account Settings</button>
+    <button class="danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
 </div>
 
 <div class="shell">
@@ -850,7 +802,7 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
             <div class="card-head"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div>
                 <div class="card-title">Redeem Coupon</div></div>
             <div class="field" style="margin-bottom:12px"><label>Coupon Code</label>
-                <input id="coupon-input" type="text" placeholder="CDX-XXXXXXXX" style="text-transform:uppercase"></div>
+                <input id="coupon-input" type="text" placeholder="JXE-XXXXXXXX" style="text-transform:uppercase"></div>
             <button class="launch-btn" onclick="redeemCoupon()" style="background:linear-gradient(90deg,#ca8a04,#eab308);color:#000">
                 <i class="fa-solid fa-check"></i> Redeem Code</button>
             <div id="redeem-msg" class="msg"></div>
@@ -899,20 +851,12 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
 
 </div>
 
-<!-- Admin panel is available from the dashboard navigation; admin login remains password-protected. -->
-    <div class="tab-page" id="page-admin">
-      <div class="admin-embed-wrap active">
-        <iframe class="admin-embed-frame" src="/admin-panel" title="CDX Glory Admin Panel" loading="lazy" referrerpolicy="same-origin"></iframe>
-      </div>
-    </div>
-
 <!-- Bottom nav — no Transfer -->
 <nav class="nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home',this)"><i class="fa-solid fa-house"></i>Home</button>
     <button class="nav-btn" data-tab="coupons" onclick="switchTab('coupons',this)"><i class="fa-solid fa-ticket"></i>Coupons</button>
     <button class="nav-btn" data-tab="history" onclick="switchTab('history',this)"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
     <button class="nav-btn" data-tab="account" onclick="switchTab('account',this)"><i class="fa-solid fa-user-gear"></i>Account</button>
-    <button class="nav-btn" data-tab="admin" onclick="switchTab('admin',this)"><i class="fa-solid fa-shield-halved"></i>Admin</button>
 </nav>
 
 <!-- Squad Info Modal -->
@@ -1424,7 +1368,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
     const clanName = cInfo.clan_name || first.clan_name || ("Guild " + cid);
     const region = String(cInfo.region || first.region || "BD").toUpperCase();
     const lv = Number(cInfo.level || 1);
-    const slogan = cInfo.slogan || "CDX Automated Glory Squad";
+    const slogan = cInfo.slogan || "JXE Automated Glory Squad";
     const membersNum = Number(cInfo.member_count || 0);
     const capacity = Number(cInfo.capacity || 55);
     const captainUid = cInfo.captain_uid ? String(cInfo.captain_uid) : "—";
@@ -1646,26 +1590,9 @@ function renderGuildCard(team, accs, logs, statsData){
         else if (st.includes("ERR")) { cls = "err"; lbl = "Error"; }
         const gloryTxt = b.in_guild ? `${bg.toLocaleString()} G` : `0 G`;
         const gloryCls = b.in_guild ? "bg" : "bg pending";
-        const avatarId = String(b.avatar_id || "");
-        const bannerId = String(b.banner_id || "");
-        // IDs are rendered as CDN image URLs; on failure a clear fallback remains visible.
-        const avatarUrl = /^\d+$/.test(avatarId) ? `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${avatarId}.png` : "";
-        const bannerUrl = /^\d+$/.test(bannerId) ? `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${bannerId}.png` : "";
         return `<div class="gc-bot-tile" title="UID: ${escAttr(b.uid)} | Guild Glory: ${bg} | Matches Done: ${mp}">
             <div class="gc-bot-top"><span class="bn">${esc(b.nickname || b.uid)}</span><span class="dotpill ${cls}"><i></i>${esc(lbl)}</span></div>
             <div class="gc-bot-btm"><span>Lv.${lv} · ${mp} done</span><span class="${gloryCls}">${gloryTxt}</span></div>
-            <div class="gc-cosmetic-preview" aria-label="Bot avatar and banner preview">
-                <div class="gc-cosmetic-avatar-wrap">
-                    ${avatarUrl ? `<img class="gc-cosmetic-avatar-img" src="${avatarUrl}" alt="Bot avatar" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">` : ""}
-                    <span class="gc-cosmetic-avatar-fallback" style="${avatarUrl ? "" : "display:grid"}">BOT</span>
-                </div>
-                <div class="gc-cosmetic-banner-wrap">
-                    ${bannerUrl ? `<img class="gc-cosmetic-banner-img" src="${bannerUrl}" alt="Bot banner" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">` : ""}
-                    <span class="gc-cosmetic-banner-fallback" style="${bannerUrl ? "" : "display:grid"}">BOT BANNER</span>
-                    <span class="gc-cosmetic-bot-name">${esc(b.nickname || b.uid || "BOT")}</span>
-                    <span class="gc-cosmetic-level">Lv.${lv}</span>
-                </div>
-            </div>
         </div>`;
     }).join("");
 
@@ -2024,7 +1951,7 @@ async function copySquadValue(button){
 
 function downloadSquadInfo(){
     if(!currentSquadExport||!currentSquadExport.bots.length){toast("No squad data to download","error");return;}
-    const lines=["CDX GLORY — SQUAD INFO","Guild ID: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((bot,index)=>[
+    const lines=["JXE GLORY — SQUAD INFO","Guild ID: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((bot,index)=>[
         "BOT "+(index+1),
         "Name: "+bot.nickname,
         "Level: "+bot.level,
@@ -2038,7 +1965,7 @@ function downloadSquadInfo(){
     const blob=new Blob([String.fromCharCode(65279)+lines.join(String.fromCharCode(13,10))],{type:"text/plain;charset=utf-8"});
     const url=URL.createObjectURL(blob),link=document.createElement("a");
     const safeId=currentSquadExport.clanId.replace(/[^a-z0-9_-]/gi,"_");
-    link.href=url;link.download="CDX-GLORY-Squad-"+(safeId||"info")+".txt";link.style.display="none";
+    link.href=url;link.download="JXE-GLORY-Squad-"+(safeId||"info")+".txt";link.style.display="none";
     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
     toast("Squad info file downloaded","success");
 }
@@ -2142,9 +2069,8 @@ async function launchGroup(){
                     document.getElementById("lm-s3").className = "lm-st done";
                     document.getElementById("lm-l2").className = "lm-line done";
                     document.getElementById("lm-bar-fill").style.width = "100%";
-                    document.getElementById("lm-foot-btn").innerText = "Generation finished";
+                    document.getElementById("lm-foot-btn").innerText = "Group Ready ✓";
                     loadBots();
-                    loadMe(); // Refresh final balance after success/failure is known.
                     setTimeout(closeLaunchModal, 1100);
                 }
             }catch(_){}
@@ -2249,9 +2175,9 @@ document.addEventListener("click", e => {
     }
 });
 
-// Paid Glory / Buy Credits → Telegram contact
+// Buy Credits → Telegram
 function openBuyCredits(){
-    window.open("https://t.me/codexanta", "_blank", "noopener,noreferrer");
+    window.open("https://t.me/Itz_Jahid_X", "_blank");
 }
 
 // Notice system
@@ -2283,6 +2209,11 @@ async function checkNotices(){
 }
 
 function manualRefresh(){ loadBots(); loadMe(); toast("Refreshed", "info"); }
+
+async function logout(){
+    await fetch("/api/auth/logout", {method:"POST"});
+    location.href = "/";
+}
 
 document.getElementById("g-count").addEventListener("change", updateLaunchButton);
 
