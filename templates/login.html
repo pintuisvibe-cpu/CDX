@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CDX GLORY — Sign In</title>
+<title>JXE GLORY — Sign In</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -124,24 +124,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   form .btn#submit-btn{min-height:52px;margin-top:10px}
   .foot{margin-top:19px;padding-top:14px;font-size:9px;letter-spacing:1.15px}
 }
-
-/* Mobile keyboard and scrolling */
-@media (max-width:768px){
- html,body{min-width:0;overscroll-behavior-y:auto;scroll-behavior:auto}
- body{min-height:100vh;min-height:100dvh;overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch;background-attachment:scroll!important}
- body:before{animation:none!important}
- .card{margin:auto;min-width:0;max-width:100%;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
- input,textarea,select{font-size:16px!important;max-width:100%}
- button,a{touch-action:manipulation}
-}
 </style>
 </head>
 <body>
 <div class="card">
     <div class="logo-row">
-        <div class="logo-box"><img src="https://codexanta.cyou/bg.png" alt="CDX logo"></div>
+        <div class="logo-box"><img src="../assets/guild-emblem.png" alt=""></div>
         <div>
-            <div class="brand-name">CDX GLORY</div>
+            <div class="brand-name">JXE GLORY</div>
             <div class="brand-sub">Bot Control Panel</div>
         </div>
     </div>
@@ -167,7 +157,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
         </button>
     </form>
 
-    <div class="foot">CDX BR RANK GLORY SYSTEM</div>
+    <div class="foot">JXE BR RANK GLORY SYSTEM</div>
 </div>
 
 <script>
@@ -207,9 +197,16 @@ async function submitForm(e){
         });
         const d = await r.json();
         if(d.ok){
-            // Registration now creates the session and sets the cookie server-side.
-            location.href = "/dashboard";
-            return;
+            if(mode === "register"){
+                const r2 = await fetch("/api/auth/login", {
+                    method:"POST", headers:{"Content-Type":"application/json"},
+                    body: JSON.stringify({username, password})
+                });
+                const d2 = await r2.json();
+                if(d2.ok){ location.href = "/dashboard"; return; }
+            } else {
+                location.href = "/dashboard"; return;
+            }
         }
         err.innerText = d.error || "Failed";
     }catch(ex){ err.innerText = "Network error"; }
